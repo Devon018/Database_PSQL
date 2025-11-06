@@ -1,0 +1,33 @@
+# 数据库相关
+psycopg2-binary>=2.9.9
+SQLAlchemy>=2.0.23
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# 地理数据处理
+geopandas>=0.14.1
+Shapely>=2.0.2
+Fiona>=1.9.5
+
+# 图算法
+networkx>=3.2.1
+
+# Web 框架（可选，用于 API）
+Flask>=3.0.0
+Flask-CORS>=4.0.0
+
+# 数据验证
+pydantic>=2.5.0
+
+# 日志和调试
+colorlog>=6.8.0
+
+# 测试
+pytest>=7.4.3
+pytest-cov>=4.1.0
+
+# 代码质量
+black>=23.12.0
+flake8>=6.1.0
+mypy>=1.7.0

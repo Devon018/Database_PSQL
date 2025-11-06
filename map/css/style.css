@@ -1,0 +1,534 @@
+/* 基本设置 */
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 地图容器，撑满全屏 */
+#map {
+    height: 100vh;
+    width: 100vw;
+    z-index: 1;
+}
+
+/* 状态面板 (左上角) */
+#status-panel {
+    position: absolute;
+    top: 20px;
+    left: 360px; /* 路径规划面板宽度320px + 间距20px + 20px */
+    background: rgba(255, 255, 255, 0.95);
+    padding: 12px 18px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    font-size: 1.1em;
+    max-width: 300px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* 路径规划面板 (左侧) */
+#route-planner-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    width: 320px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.panel-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    background: rgba(248, 249, 250, 0.8);
+    border-radius: 12px 12px 0 0;
+}
+
+.panel-header h3 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+    font-size: 18px;
+}
+
+/* 移除了简单模式的样式 */
+
+.mode-content {
+    padding: 20px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e1e8ed;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.suggestions {
+    position: relative;
+    margin-top: 5px;
+    border: 1px solid #e1e8ed;
+    border-radius: 6px;
+    background: white;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+    z-index: 1001;
+}
+
+.suggestion-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f3f4;
+    transition: background-color 0.2s ease;
+}
+
+.suggestion-item:hover {
+    background: #f8f9fa;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.waypoint-item {
+    margin-bottom: 15px;
+    padding: 15px;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.waypoint-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.waypoint-input {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e1e8ed;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.add-btn {
+    width: 100%;
+    padding: 12px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.add-btn:hover {
+    background: #229954;
+}
+
+.action-buttons {
+    padding: 20px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.secondary-actions {
+    padding: 0 20px 20px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.primary-btn {
+    flex: 1;
+    padding: 12px 20px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.primary-btn:hover {
+    background: #2980b9;
+}
+
+/* 不可达点按钮 - 小而精简 */
+.blocked-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: #95a5a6;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.blocked-btn:hover {
+    background: #7f8c8d;
+    transform: scale(1.1);
+}
+
+.blocked-btn.active {
+    background: #e74c3c;
+}
+
+.blocked-btn.active:hover {
+    background: #c0392b;
+}
+
+/* 缩小版途经点按钮 */
+.add-waypoint-sm {
+    padding: 8px 12px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+    white-space: nowrap;
+}
+
+.add-waypoint-sm:hover {
+    background: #229954;
+}
+
+.secondary-btn {
+    padding: 12px 20px;
+    background: #95a5a6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.secondary-btn:hover {
+    background: #7f8c8d;
+}
+
+.route-info {
+    padding: 20px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    background: #f8f9fa;
+}
+
+.route-summary {
+    margin-bottom: 20px;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 6px;
+    border-left: 4px solid #3498db;
+}
+
+.summary-item .label {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.summary-item .value {
+    font-weight: 600;
+    color: #3498db;
+}
+
+.segment-details {
+    margin-top: 15px;
+}
+
+.segment-item {
+    padding: 12px;
+    margin-bottom: 8px;
+    background: white;
+    border-radius: 6px;
+    border-left: 4px solid #27ae60;
+    font-size: 14px;
+}
+
+.segment-item .segment-route {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.segment-item .segment-distance {
+    color: #7f8c8d;
+    font-size: 12px;
+}
+
+/* 地图提示 */
+#map-tips.map-tips {
+    position: fixed !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1002;
+    display: none !important; /* 暂时屏蔽使用提示框 */
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    width: 280px;
+    max-height: 400px;
+}
+
+.tips-header {
+    padding: 15px;
+    background: rgba(52, 152, 219, 0.1);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.tips-header button {
+    background: none;
+    border: none;
+    color: #3498db;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.tips-header button:hover {
+    background: rgba(52, 152, 219, 0.1);
+}
+
+.tips-content {
+    padding: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.tip-item {
+    margin-bottom: 10px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.tip-item:last-child {
+    margin-bottom: 0;
+}
+
+/* 响应式设计更新 */
+@media (max-width: 768px) {
+    #route-planner-panel {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-height: 60vh;
+    }
+
+    #map-tips {
+        display: none; /* 移动端隐藏提示 */
+    }
+
+    .panel-header {
+        padding: 15px;
+    }
+
+    .panel-header h3 {
+        font-size: 16px;
+    }
+
+    .mode-content {
+        padding: 15px;
+    }
+
+    .action-buttons {
+        padding: 15px;
+        flex-direction: column;
+    }
+
+    .secondary-btn {
+        width: 100%;
+    }
+}
+
+/* Leaflet 地图光标 */
+.leaflet-container.crosshair-cursor {
+    cursor: crosshair;
+}
+
+.leaflet-container.wait-cursor {
+    cursor: wait;
+}
+
+/* 加载动画 */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.loading-indicator {
+    animation: pulse 1.5s infinite;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    #status-panel {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: none; /* 移动端隐藏状态面板，避免与路径规划面板重叠 */
+        max-width: none;
+        font-size: 1em;
+        padding: 10px 14px;
+    }
+
+    #control-panel {
+        top: auto;
+        bottom: 20px;
+        right: 20px;
+        left: 20px;
+        min-width: auto;
+    }
+
+    #clear-button {
+        font-size: 16px;
+        padding: 12px 20px;
+    }
+}
+
+/* 自定义标记样式 */
+.custom-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.custom-marker::before {
+    content: '' !important;
+}
+
+.start-marker {
+    z-index: 1000;
+}
+
+.end-marker {
+    z-index: 999;
+}
+
+/* 路径动画效果 */
+.leaflet-interactive {
+    transition: stroke-width 0.3s ease;
+}
+
+.leaflet-interactive:hover {
+    stroke-width: 10px !important;
+    cursor: pointer;
+}
+
+/* 标记点击效果 */
+.leaflet-marker-icon {
+    transition: transform 0.2s ease;
+    cursor: pointer;
+}
+
+.leaflet-marker-icon:hover {
+    transform: scale(1.1);
+}
+
+/* 弹出窗口样式优化 */
+.leaflet-popup-content-wrapper {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.leaflet-popup-content {
+    margin: 12px 16px;
+    min-width: 160px;
+}
+
+.leaflet-popup-close-button {
+    color: #7f8c8d !important;
+    font-size: 18px !important;
+}
+
+.leaflet-popup-close-button:hover {
+    color: #2c3e50 !important;
+}
+
+/* 自定义滚动条样式 */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.5);
+}

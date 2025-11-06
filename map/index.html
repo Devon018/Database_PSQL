@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web GIS 智能路径规划 - 多点版</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <div id="status-panel"></div>
+
+    <!-- 左侧控制面板 -->
+    <div id="route-planner-panel">
+        <div class="panel-header">
+            <h3>路径规划</h3>
+        </div>
+
+        <!-- 多点模式 (默认) -->
+        <div id="multi-mode" class="mode-content">
+            <div class="waypoints-container" id="waypoints-container">
+                <div class="waypoint-item">
+                    <span class="waypoint-label">🟢 起点</span>
+                    <input type="text" class="waypoint-input" placeholder="点击地图或输入地点" autocomplete="off">
+                    <div class="suggestions"></div>
+                </div>
+                <div class="waypoint-item">
+                    <span class="waypoint-label">🔴 终点</span>
+                    <input type="text" class="waypoint-input" placeholder="点击地图或输入地点" autocomplete="off">
+                    <div class="suggestions"></div>
+                </div>
+            </div>
+
+        <div class="action-buttons">
+            <button id="plan-route" class="primary-btn">规划路径</button>
+            <button id="clear-route" class="secondary-btn">清除路径</button>
+        </div>
+
+        <!-- 次要功能区域 -->
+        <div class="secondary-actions">
+            <button id="add-blocked-point" class="blocked-btn">🚫</button>
+            <button id="add-waypoint-sm" class="add-waypoint-sm">+ 途经点</button>
+        </div>
+
+        <!-- 路径信息显示 -->
+        <div id="route-info" class="route-info" style="display: none;">
+            <div class="route-summary">
+                <div class="summary-item">
+                    <span class="label">🛣️ 总距离:</span>
+                    <span class="value" id="total-distance">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">📍 途经点:</span>
+                    <span class="value" id="waypoint-count">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">⏱️ 预估时间:</span>
+                    <span class="value" id="estimated-time">-</span>
+                </div>
+            </div>
+            <div id="segment-details" class="segment-details"></div>
+        </div>
+    </div>
+
+    <!-- 地图使用提示 -->
+    <div id="map-tips" class="map-tips">
+        <div class="tips-header">
+            <span>💡 使用提示</span>
+            <button id="toggle-tips">隐藏</button>
+        </div>
+        <div class="tips-content">
+            <div class="tip-item">🖱️ <strong>点击地图</strong>: 快速设置起点/终点</div>
+            <div class="tip-item">⌨️ <strong>输入搜索</strong>: 输入地名自动补全</div>
+            <div class="tip-item">🎯 <strong>拖拽标记</strong>: 调整位置实时更新路径</div>
+            <div class="tip-item">📱 <strong>多点模式</strong>: 支持添加多个途经点</div>
+            <div class="tip-item">🗺️ <strong>路径详情</strong>: 点击路径查看详细信息</div>
+        </div>
+    </div>
+
+    <script src="leaflet/leaflet.js"></script>
+    <script src="js/app-fixed.js"></script>
+
+</body>
+</html>

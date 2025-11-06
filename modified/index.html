@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>路网连通性管理工具</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet.draw@1.0.4/dist/leaflet.draw.css" /> -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🗺️ 路网连通性管理工具</h1>
+            <div class="stats">
+                <span id="nodeCount">节点数: 0</span>
+                <span id="edgeCount">路径数: 0</span>
+                <span id="selectedCount">已选择: 0</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <div class="control-section">
+                    <h3>📊 数据管理</h3>
+                    <button id="loadData" class="btn btn-primary">加载数据</button>
+                    <button id="refreshData" class="btn btn-secondary">刷新</button>
+                    <button id="clearSelection" class="btn btn-warning">清除选择</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>🎯 操作模式</h3>
+                    <div class="mode-selector">
+                        <label>
+                            <input type="radio" name="mode" value="node" checked>
+                            节点选择
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="edge">
+                            路径选择
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="add-node">
+                            添加节点
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="add-edge">
+                            添加路径
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>➕ 创建操作</h3>
+                    <div id="addNodeControls" style="display: none;">
+                        <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;">
+                            点击地图添加新节点
+                        </p>
+                        <div style="margin-bottom: 10px;">
+                            <label for="nodeName" style="display: block; margin-bottom: 5px; font-size: 0.9rem;">节点名称:</label>
+                            <input type="text" id="nodeName" placeholder="可选，留空自动生成" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 3px;">
+                        </div>
+                        <button id="cancelAddNode" class="btn btn-secondary">取消添加</button>
+                    </div>
+                    <div id="addEdgeControls" style="display: none;">
+                        <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;">
+                            依次点击两个节点创建路径
+                        </p>
+                        <div style="margin-bottom: 10px;">
+                            <strong>第一个节点:</strong> <span id="firstNode">未选择</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>第二个节点:</strong> <span id="secondNode">未选择</span>
+                        </div>
+                        <button id="cancelAddEdge" class="btn btn-secondary">取消添加</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>✏️ 编辑操作</h3>
+                    <div id="editNodeControls" style="display: none;">
+                        <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;">
+                            编辑选中的节点名称
+                        </p>
+                        <div style="margin-bottom: 10px;">
+                            <label for="editNodeId" style="display: block; margin-bottom: 5px; font-size: 0.9rem;">节点ID:</label>
+                            <div id="editNodeId" style="padding: 5px; background: #f8f9fa; border-radius: 3px; font-weight: 600;">-</div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label for="editNodeName" style="display: block; margin-bottom: 5px; font-size: 0.9rem;">节点名称:</label>
+                            <input type="text" id="editNodeName" placeholder="输入新的节点名称" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 3px;">
+                        </div>
+                        <div class="edit-buttons">
+                            <button id="saveNodeName" class="btn btn-primary">保存名称</button>
+                            <button id="cancelEditNode" class="btn btn-secondary">取消编辑</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>⚠️ 删减操作</h3>
+                    <button id="deleteSelected" class="btn btn-danger" disabled>
+                        删除选中项
+                    </button>
+                    <div class="delete-stats">
+                        <span id="deleteNodeCount">选中节点: 0</span>
+                        <span id="deleteEdgeCount">选中路径: 0</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🔍 显示选项</h3>
+                    <div class="display-options">
+                        <label>
+                            <input type="checkbox" id="showNodes" checked>
+                            显示节点
+                        </label>
+                        <label>
+                            <input type="checkbox" id="showEdges" checked>
+                            显示路径
+                        </label>
+                        <label>
+                            <input type="checkbox" id="highlightSelected">
+                            高亮选中
+                        </label>
+                        <div class="option-note">
+                            💡 节点名称仅在选中后显示
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📈 统计信息</h3>
+                    <div class="statistics">
+                        <div>连通分量: <span id="components">计算中...</span></div>
+                        <div>最大分量: <span id="largestComponent">计算中...</span></div>
+                        <div>网络密度: <span id="density">计算中...</span></div>
+                        <div>平均度数: <span id="avgDegree">计算中...</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 地图容器 -->
+            <div class="map-container">
+                <div id="map"></div>
+
+                <!-- 信息面板 -->
+                <div id="infoPanel" class="info-panel">
+                    <h4>选择信息</h4>
+                    <div id="selectedInfo"></div>
+                </div>
+
+                <!-- 操作日志 -->
+                <div id="logPanel" class="log-panel">
+                    <h4>操作日志</h4>
+                    <div id="logContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 确认对话框 -->
+        <div id="confirmDialog" class="modal">
+            <div class="modal-content">
+                <h3>确认删除</h3>
+                <p id="confirmMessage"></p>
+                <div class="modal-actions">
+                    <button id="confirmDelete" class="btn btn-danger">确认删除</button>
+                    <button id="cancelDelete" class="btn btn-secondary">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript库 -->
+    <script src="leaflet/leaflet.js"></script>
+    <!-- <script src="https://unpkg.com/leaflet.draw@1.0.4/dist/leaflet.draw.js"></script> -->
+
+    <!-- 应用脚本 -->
+    <script src="js/map-manager.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
